@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="தமிழ்நாடு பள்ளிக் கல்வி ஆசிரியர்கள் சமர்ப்பித்த அனைத்துச் சிம்முலேட்டர்களும் ஒரே இடத்தில் — பாடத் தலைப்பு, ஆசிரியர் பெயர், சிம்முலேசன் இணைப்பு, மதிப்பெண்" />
+  <title>ஆசிரியர் சிம்முலேட்டர்கள் — அனைத்துப் பாடங்களின் பட்டியல்</title>
+  <style>
+    :root {
+      --bg: #f6f7f5;
+      --surface: #ffffff;
+      --ink: #172026;
+      --muted: #52606d;
+      --line: #d9e2ec;
+      --accent: #0f5c4d;
+      --accent-soft: #e6f4f1;
+      --tag-bg: #eef2f6;
+      --gold: #8a5a00;
+      --gold-bg: #fff4d6;
+      --silver: #4b5563;
+      --silver-bg: #eef1f5;
+      --bronze: #8a4b1f;
+      --bronze-bg: #fbeadf;
+      --danger: #9b1c1c;
+      --danger-bg: #fdecec;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Tamil", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+    }
+    header { background: var(--surface); border-bottom: 1px solid var(--line); padding: 24px 20px; }
+    .wrap { max-width: 1180px; margin: 0 auto; }
+    .topbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+    h1 { margin: 0; font-size: 1.55rem; letter-spacing: -0.01em; }
+    .subtitle { margin: 6px 0 0; color: var(--muted); font-size: 0.98rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    .btn {
+      display: inline-block; padding: 9px 14px; border-radius: 8px; text-decoration: none;
+      font-size: 0.92rem; font-weight: 600; border: 1px solid var(--line);
+      color: var(--ink); background: var(--surface); cursor: pointer; font-family: inherit;
+    }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn:hover { filter: brightness(0.97); }
+    .btn:focus-visible, .link:focus-visible, .link-btn:focus-visible, .topic-card:focus-visible,
+    input:focus-visible, select:focus-visible {
+      outline: 3px solid #8fc7b9; outline-offset: 2px;
+    }
+    main { padding: 24px 20px 48px; }
+    .topics { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-bottom: 20px; }
+    @media (max-width: 960px) { .topics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 560px) { .topics { grid-template-columns: 1fr; } }
+    .topic-card {
+      text-align: left; width: 100%; background: var(--surface); border: 1px solid var(--line);
+      border-radius: 12px; padding: 12px 14px; cursor: pointer; font-family: inherit; color: var(--ink);
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .topic-card:hover { border-color: var(--accent); }
+    .topic-card.active { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+    .topic-card .t-label { font-weight: 700; font-size: 0.93rem; }
+    .topic-card .t-count { color: var(--muted); font-size: 0.84rem; }
+    .topic-card .t-link { color: var(--accent); font-size: 0.84rem; font-weight: 600; text-decoration: none; }
+    .topic-card .t-link:hover { text-decoration: underline; }
+    .controls {
+      display: grid; grid-template-columns: minmax(0, 1fr) repeat(3, minmax(0, auto));
+      gap: 10px; margin-bottom: 14px;
+    }
+    @media (max-width: 900px) { .controls { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 560px) { .controls { grid-template-columns: 1fr; } }
+    input, select {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px;
+      background: var(--surface); color: var(--ink); font-size: 0.95rem; font-family: inherit;
+    }
+    select { min-width: 160px; }
+    .stats { color: var(--muted); font-size: 0.92rem; margin-bottom: 12px; }
+    .notice {
+      background: var(--gold-bg); color: #5c3d00; border: 1px solid #ecd38f; border-radius: 10px;
+      padding: 10px 14px; font-size: 0.9rem; margin-bottom: 14px;
+    }
+    .notice.error { background: var(--danger-bg); color: var(--danger); border-color: #f3b6b6; }
+    .notice a { color: inherit; font-weight: 600; }
+    .prize-note {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+      padding: 12px 16px; font-size: 0.9rem; color: var(--muted); margin-bottom: 16px;
+    }
+    .prize-note strong { color: var(--ink); }
+    .list-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+    table.list { width: 100%; border-collapse: collapse; font-size: 0.92rem; min-width: 960px; }
+    table.list th, table.list td { padding: 11px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    table.list th { background: #f0f4f8; font-weight: 700; white-space: nowrap; position: sticky; top: 0; }
+    table.list tr:last-child td { border-bottom: 0; }
+    table.list tbody tr:hover { background: #fafcfb; }
+    table.list td small { color: var(--muted); display: block; margin-top: 2px; }
+    table.list .num-cell { color: var(--muted); white-space: nowrap; width: 44px; }
+    table.list .ok-text { color: var(--accent); }
+    table.list .score-cell { white-space: nowrap; }
+    table.list .score-cell strong { font-size: 1rem; }
+    .badge {
+      display: inline-block; font-size: 0.78rem; padding: 3px 9px; border-radius: 999px;
+      background: var(--tag-bg); color: var(--ink); font-weight: 600;
+    }
+    .badge.prize-1 { background: var(--gold-bg); color: var(--gold); }
+    .badge.prize-2 { background: var(--silver-bg); color: var(--silver); }
+    .badge.prize-3 { background: var(--bronze-bg); color: var(--bronze); }
+    .score-cell .badge { margin-top: 4px; }
+    .cell-actions { display: flex; flex-wrap: wrap; gap: 4px 10px; }
+    .link { font-size: 0.9rem; font-weight: 600; color: var(--accent); text-decoration: none; }
+    .link:hover { text-decoration: underline; }
+    .link.muted-link { color: var(--muted); font-weight: 500; }
+    .link-btn {
+      border: 0; background: transparent; padding: 0; font: inherit; font-size: 0.9rem;
+      font-weight: 600; color: var(--gold); cursor: pointer; text-align: left;
+    }
+    .link-btn:hover { text-decoration: underline; }
+    .sim-title { font-weight: 600; }
+    .empty {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+      padding: 28px; text-align: center; color: var(--muted); line-height: 1.8;
+    }
+    .empty a { color: var(--accent); font-weight: 600; }
+    footer {
+      border-top: 1px solid var(--line); padding: 18px 20px; text-align: center;
+      color: var(--muted); font-size: 0.88rem; background: var(--surface);
+    }
+    footer a { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="topbar">
+        <div>
+          <h1>ஆசிரியர் சிம்முலேட்டர்கள் — அனைத்துப் பாடங்களின் பட்டியல்</h1>
+          <p class="subtitle">தமிழ்நாடு பள்ளிக் கல்வி ஆசிரியர்கள் சமர்ப்பித்த <b>அனைத்துச் சிம்முலேட்டர்களும் ஒரே இடத்தில்</b>: பாடத் தலைப்பு · ஆசிரியர் பெயர் · சிம்முலேசன் இணைப்பு · மதிப்பெண்</p>
+        </div>
+        <div class="actions">
+          <a class="btn" href="https://github.com/tn-teacher-simulators" target="_blank" rel="noopener">GitHub org</a>
+          <a class="btn" href="https://github.com/tn-teacher-simulators/.github#readme" target="_blank" rel="noopener">வழிகாட்டி (README)</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap">
+      <div class="topics" id="topicsRow" aria-label="பாடங்கள்"></div>
+
+      <div class="controls">
+        <input id="searchInput" type="search" aria-label="தேடல்" placeholder="தலைப்பு, ஆசிரியர், பள்ளி, மாவட்டம், துணைத் தலைப்பு அல்லது வகுப்பைத் தேடுங்கள்..." />
+        <select id="topicFilter" aria-label="பாட வடிகட்டி">
+          <option value="ALL">அனைத்துப் பாடங்கள்</option>
+        </select>
+        <select id="teacherFilter" aria-label="ஆசிரியர் வடிகட்டி">
+          <option value="ALL">அனைத்து ஆசிரியர்கள்</option>
+        </select>
+        <select id="sortSelect" aria-label="வரிசைப்படுத்து">
+          <option value="topic">வரிசை: பாடம் வாரியாக</option>
+          <option value="score">வரிசை: மதிப்பெண் (அதிகம் முதலில்)</option>
+          <option value="teacher">வரிசை: ஆசிரியர் பெயர்</option>
+        </select>
+      </div>
+
+      <div class="stats" id="statsText">ஏற்றப்படுகிறது...</div>
+      <div id="noticeArea"></div>
+      <div class="prize-note" id="prizeNote" hidden></div>
+      <div id="tableArea"></div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      @created by P.MuthuKumar, GGHSS, Pochampalli, Krishnagiri · Open Source Teacher Simulators ·
+      <a href="https://github.com/tn-teacher-simulators" target="_blank" rel="noopener">tn-teacher-simulators</a>
+    </div>
+  </footer>
+
+  <script>
+    const PAGES_ROOT = "https://tn-teacher-simulators.github.io/";
+    const TOPICS = [
+      { repo: "oops", label: "பொருள் நோக்கு நிரலாக்கம் (OOPs)" },
+      { repo: "database", label: "தரவுத்தளம் (Database)" },
+      { repo: "sql-lesson-12", label: "SQL — Lesson 12" },
+      { repo: "python-with-csv", label: "Python with CSV" },
+      { repo: "python-with-cpp", label: "Python with C++" }
+    ];
+
+    const topicsRow = document.getElementById("topicsRow");
+    const searchInput = document.getElementById("searchInput");
+    const topicFilter = document.getElementById("topicFilter");
+    const teacherFilter = document.getElementById("teacherFilter");
+    const sortSelect = document.getElementById("sortSelect");
+    const statsText = document.getElementById("statsText");
+    const noticeArea = document.getElementById("noticeArea");
+    const prizeNote = document.getElementById("prizeNote");
+    const tableArea = document.getElementById("tableArea");
+
+    let allItems = [];
+    let loadErrors = [];
+    let topicCounts = new Map(TOPICS.map((t) => [t.repo, 0]));
+    let prizeConfig = null;
+    let loaded = false;
+
+    function escapeHtml(str = "") {
+      return String(str).replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      }[m]));
+    }
+
+    function repoOf(item) { return item.repo; }
+    function scoreOf(item) {
+      return item.entry ? Number(item.entry.score ?? item.entry.final_score ?? 0) : -1;
+    }
+    function teacherOf(item) { return item.teacher_name || ""; }
+
+    function prizeClass(rank) {
+      const n = Number(rank);
+      return n >= 1 && n <= 3 ? "prize-" + n : "";
+    }
+
+    function galleryUrl(repo) { return PAGES_ROOT + repo + "/"; }
+    function rateUrl(item) {
+      return galleryUrl(item.repo) + "?rate=" + encodeURIComponent(item.slug);
+    }
+
+    async function fetchJson(url) {
+      const res = await fetch(url, { cache: "no-store" });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return res.json();
+    }
+
+    async function loadTopic(topic) {
+      const base = galleryUrl(topic.repo);
+      const [m, b, p] = await Promise.allSettled([
+        fetchJson(base + "submissions-manifest.json"),
+        fetchJson(base + "leaderboard.json"),
+        fetchJson(base + "prizes.json")
+      ]);
+      if (p.status === "fulfilled" && p.value && typeof p.value === "object" && !prizeConfig) {
+        prizeConfig = p.value;
+      }
+      if (m.status !== "fulfilled") {
+        loadErrors.push(topic);
+        return [];
+      }
+      const raw = m.value;
+      const manifest = Array.isArray(raw) ? raw : (raw && Array.isArray(raw.submissions) ? raw.submissions : []);
+      const board = (b.status === "fulfilled" && Array.isArray(b.value)) ? b.value : [];
+      const items = manifest.map((info) => {
+        const slug = String(info.slug || info.path || "");
+        return {
+          repo: topic.repo,
+          topicLabel: topic.label,
+          slug,
+          url: base + slug,
+          infoUrl: base + slug + "info.json",
+          gallery: base,
+          title: String(info.title || ""),
+          topic: String(info.topic || ""),
+          subtopic: String(info.subtopic || ""),
+          className: String(info.class ?? ""),
+          teacher_name: String(info.teacher_name || ""),
+          school: String(info.school || ""),
+          district: String(info.district || ""),
+          summary: String(info.summary || ""),
+          offline_ready: info.offline_ready === true,
+          github_username: String(info.github_username || ""),
+          entry: board.find((r) => r && r.slug === slug) || null
+        };
+      });
+      topicCounts.set(topic.repo, items.length);
+      return items;
+    }
+
+    function renderTopics() {
+      const active = topicFilter.value;
+      topicsRow.innerHTML = TOPICS.map((t) => {
+        const count = topicCounts.get(t.repo) || 0;
+        const failed = loadErrors.some((e) => e.repo === t.repo);
+        return `
+          <div class="topic-card${active === t.repo ? " active" : ""}" data-repo="${escapeHtml(t.repo)}" role="button" tabindex="0" aria-pressed="${active === t.repo}">
+            <span class="t-label">${escapeHtml(t.label)}</span>
+            <span class="t-count">${failed ? "ஏற்ற முடியவில்லை" : escapeHtml(count) + " சிம்முலேட்டர்"}</span>
+            <a class="t-link" href="${escapeHtml(galleryUrl(t.repo))}" target="_blank" rel="noopener">Gallery →</a>
+          </div>`;
+      }).join("");
+    }
+
+    function populateTopicFilter() {
+      const prev = topicFilter.value;
+      topicFilter.innerHTML = '<option value="ALL">அனைத்துப் பாடங்கள்</option>' +
+        TOPICS.map((t) => `<option value="${escapeHtml(t.repo)}">${escapeHtml(t.label)}</option>`).join("");
+      if (prev && [...topicFilter.options].some((o) => o.value === prev)) topicFilter.value = prev;
+    }
+
+    function populateTeacherFilter() {
+      const prev = teacherFilter.value;
+      const counts = new Map();
+      for (const item of allItems) {
+        const name = teacherOf(item);
+        if (!name) continue;
+        counts.set(name, (counts.get(name) || 0) + 1);
+      }
+      const teachers = [...counts.keys()].sort((a, b) => a.localeCompare(b, "ta"));
+      teacherFilter.innerHTML = '<option value="ALL">அனைத்து ஆசிரியர்கள்</option>' +
+        teachers.map((t) => `<option value="${escapeHtml(t)}">${escapeHtml(t)} (${counts.get(t)})</option>`).join("");
+      if (prev && [...teacherFilter.options].some((o) => o.value === prev)) teacherFilter.value = prev;
+    }
+
+    function renderNotice() {
+      const parts = [];
+      if (loadErrors.length) {
+        const links = loadErrors.map((t) => `<a href="${escapeHtml(galleryUrl(t.repo))}" target="_blank" rel="noopener">${escapeHtml(t.label)}</a>`).join(" · ");
+        parts.push(`<div class="notice error">சில பாடங்களின் தரவை ஏற்ற முடியவில்லை (${links}). நேரடியாக gallery-யில் பார்க்கலாம்.</div>`);
+      }
+      noticeArea.innerHTML = parts.join("");
+    }
+
+    function renderPrizeNote() {
+      if (!prizeConfig) { prizeNote.hidden = true; return; }
+      const min = Number(prizeConfig.min_ratings) > 0 ? Number(prizeConfig.min_ratings) : 1;
+      const deadline = prizeConfig.deadline ? `Deadline: ${prizeConfig.deadline}.` : "Deadline: அறிவிக்கப்படும்.";
+      const note = prizeConfig.prize_note ? ` ${prizeConfig.prize_note}` : "";
+      prizeNote.innerHTML = `<strong>மதிப்பெண் &amp; பரிசு:</strong> மற்ற ஆசிரியர்கள் gallery card-ல் உள்ள <b>⭐ மதிப்பிடு</b> மூலம் 1–5 மதிப்பெண் அளிக்கிறார்கள் (100-க்கு மாற்றப்படும்). ஒரு சிம்முலேட்டருக்குக் குறைந்தது <b>${escapeHtml(min)}</b> ஆசிரியர் மதிப்பீடு தேவை; ஒரு ஆசிரியரின் சிறந்த சிம்முலேட்டர் மட்டுமே பரிசுக்கு. ${escapeHtml(deadline)}${escapeHtml(note)}`;
+      prizeNote.hidden = false;
+    }
+
+    function render() {
+      if (!loaded) return;
+      const q = searchInput.value.trim().toLowerCase();
+      const topic = topicFilter.value;
+      const teacher = teacherFilter.value;
+      const sort = sortSelect.value;
+      const order = new Map(TOPICS.map((t, i) => [t.repo, i]));
+
+      let items = allItems.filter((item) => {
+        const hay = [
+          item.title, item.topicLabel, item.topic, item.subtopic, item.className,
+          item.teacher_name, item.school, item.district, item.summary, item.github_username
+        ].join(" ").toLowerCase();
+        if (q && !hay.includes(q)) return false;
+        if (topic !== "ALL" && repoOf(item) !== topic) return false;
+        if (teacher !== "ALL" && teacherOf(item) !== teacher) return false;
+        return true;
+      });
+
+      items = items.slice().sort((a, b) => {
+        if (sort === "score") {
+          return (scoreOf(b) - scoreOf(a)) ||
+            ((order.get(repoOf(a)) ?? 0) - (order.get(repoOf(b)) ?? 0)) ||
+            teacherOf(a).localeCompare(teacherOf(b), "ta") ||
+            a.title.localeCompare(b.title, "ta");
+        }
+        if (sort === "teacher") {
+          return teacherOf(a).localeCompare(teacherOf(b), "ta") ||
+            ((order.get(repoOf(a)) ?? 0) - (order.get(repoOf(b)) ?? 0)) ||
+            a.title.localeCompare(b.title, "ta");
+        }
+        return ((order.get(repoOf(a)) ?? 0) - (order.get(repoOf(b)) ?? 0)) ||
+          (scoreOf(b) - scoreOf(a)) ||
+          teacherOf(a).localeCompare(teacherOf(b), "ta") ||
+          a.title.localeCompare(b.title, "ta");
+      });
+
+      const teachersShown = new Set(items.map(teacherOf).filter(Boolean)).size;
+      statsText.textContent = allItems.length
+        ? `காட்டப்படுபவை: ${items.length} / மொத்தம்: ${allItems.length} சிம்முலேட்டர்கள் · ஆசிரியர்கள்: ${teachersShown} · பாடங்கள்: ${new Set(allItems.map(repoOf)).size}`
+        : "இன்னும் சிம்முலேட்டர்கள் எதுவும் இல்லை.";
+
+      if (!allItems.length) {
+        if (loadErrors.length === TOPICS.length) {
+          tableArea.innerHTML = '<div class="empty">தரவுகளை ஏற்ற முடியவில்லை.<br />கீழே உள்ள gallery இணைப்புகளை நேரடியாகப் பார்க்கவும்:<br />' +
+            TOPICS.map((t) => `<a href="${escapeHtml(galleryUrl(t.repo))}" target="_blank" rel="noopener">${escapeHtml(t.label)}</a>`).join(" · ") + "</div>";
+        } else {
+          tableArea.innerHTML = '<div class="empty">இன்னும் ஆசிரியர்கள் சிம்முலேட்டர்களைச் சமர்ப்பிக்கவில்லை.</div>';
+        }
+        return;
+      }
+
+      if (!items.length) {
+        tableArea.innerHTML = '<div class="empty">தேடல் / வடிகட்டலுக்குப் பொருந்தும் சிம்முலேட்டர்கள் எதுவும் இல்லை.</div>';
+        return;
+      }
+
+      const rows = items.map((item, idx) => {
+        const entry = item.entry;
+        const score = entry ? Number(entry.score ?? entry.final_score ?? 0) : 0;
+        const ratingsCount = entry ? Number(entry.ratings_count ?? entry.judges ?? 0) : 0;
+        const prize = entry && entry.prize ? entry.prize : null;
+        const topicDetail = [item.subtopic, item.className ? "Class " + item.className : ""].filter(Boolean).join(" · ");
+        const scoreCell = entry
+          ? `<strong>${escapeHtml(score.toFixed(1))} / 100</strong><small>${escapeHtml(ratingsCount)} மதிப்பீடு · தரவரிசை #${escapeHtml(entry.rank)}</small>` +
+            (prize ? `<span class="badge ${prizeClass(prize.rank)}">${escapeHtml(prize.medal || "🏆")} ${escapeHtml(prize.label || "பரிசு")}</span>` : "")
+          : `<small>— மதிப்பீடு இல்லை</small>`;
+        return `
+          <tr>
+            <td class="num-cell">${idx + 1}</td>
+            <td>
+              <span class="badge">${escapeHtml(item.topicLabel)}</span>
+              ${topicDetail ? `<small>${escapeHtml(topicDetail)}</small>` : ""}
+              ${item.offline_ready ? '<small class="ok-text">Offline Ready</small>' : ""}
+            </td>
+            <td>
+              <strong>${escapeHtml(item.teacher_name || "ஆசிரியர்")}</strong>
+              <small>${escapeHtml([item.school, item.district].filter(Boolean).join(", "))}</small>
+            </td>
+            <td>
+              <a class="link sim-link" href="${escapeHtml(item.url)}" target="_blank" rel="noopener">${escapeHtml(item.title || item.slug)}</a>
+              ${item.summary ? `<small>${escapeHtml(item.summary)}</small>` : ""}
+            </td>
+            <td class="score-cell">${scoreCell}</td>
+            <td>
+              <div class="cell-actions">
+                <a class="link" href="${escapeHtml(item.url)}" target="_blank" rel="noopener">▶ இயக்கு</a>
+                <a class="link" href="${escapeHtml(rateUrl(item))}" target="_blank" rel="noopener">⭐ மதிப்பிடு</a>
+                <a class="link muted-link" href="${escapeHtml(item.gallery)}" target="_blank" rel="noopener">Gallery</a>
+                <a class="link muted-link" href="${escapeHtml(item.infoUrl)}" target="_blank" rel="noopener">info.json</a>
+              </div>
+            </td>
+          </tr>`;
+      }).join("");
+
+      tableArea.innerHTML = `
+        <div class="list-wrap">
+          <table class="list" id="allSimulationsTable">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>பாடத் தலைப்பு</th>
+                <th>ஆசிரியர் பெயர்</th>
+                <th>சிம்முலேசன்</th>
+                <th>மதிப்பெண்</th>
+                <th>செயல்கள்</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>`;
+    }
+
+    function syncTopicCards() {
+      topicsRow.querySelectorAll(".topic-card").forEach((card) => {
+        const on = card.dataset.repo === topicFilter.value;
+        card.classList.toggle("active", on);
+        card.setAttribute("aria-pressed", String(on));
+      });
+    }
+
+    topicsRow.addEventListener("click", (ev) => {
+      const link = ev.target.closest("a");
+      if (link) return;
+      const card = ev.target.closest(".topic-card");
+      if (!card) return;
+      const repo = card.dataset.repo || "ALL";
+      topicFilter.value = topicFilter.value === repo ? "ALL" : repo;
+      syncTopicCards();
+      render();
+    });
+    topicsRow.addEventListener("keydown", (ev) => {
+      if (ev.key !== "Enter" && ev.key !== " ") return;
+      const card = ev.target.closest(".topic-card");
+      if (!card) return;
+      ev.preventDefault();
+      card.click();
+    });
+
+    searchInput.addEventListener("input", render);
+    topicFilter.addEventListener("change", () => { syncTopicCards(); render(); });
+    teacherFilter.addEventListener("change", render);
+    sortSelect.addEventListener("change", render);
+
+    async function loadAll() {
+      const results = await Promise.allSettled(TOPICS.map(loadTopic));
+      allItems = [];
+      results.forEach((r, i) => {
+        if (r.status === "fulfilled") allItems.push(...r.value);
+        else { loadErrors.push(TOPICS[i]); topicCounts.set(TOPICS[i].repo, 0); }
+      });
+      loaded = true;
+      const repoParam = new URLSearchParams(location.search).get("repo");
+      populateTopicFilter();
+      if (repoParam && TOPICS.some((t) => t.repo === repoParam)) topicFilter.value = repoParam;
+      populateTeacherFilter();
+      renderTopics();
+      renderNotice();
+      renderPrizeNote();
+      render();
+    }
+
+    renderTopics();
+    loadAll();
+  </script>
+</body>
+</html>
